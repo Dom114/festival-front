@@ -1,0 +1,36 @@
+<div class="page-header">
+  <h2>Spectateurs</h2>
+  <a class="btn btn-primary" routerLink="/spectateurs/new">+ Nouveau spectateur</a>
+</div>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+
+<div class="toolbar">
+  <input type="text" [(ngModel)]="recherche" placeholder="Rechercher par nom, prénom ou email…" />
+  <select [ngModel]="typeFiltre" (ngModelChange)="filtrerParType($event)">
+    <option value="">Tous les types de billet</option>
+    <option *ngFor="let type of types" [value]="type">Billet {{ type | libelle | lowercase }}</option>
+  </select>
+</div>
+
+<p *ngIf="chargement" class="info">Chargement des spectateurs…</p>
+<p *ngIf="!chargement && !erreur && spectateursFiltres.length === 0" class="info">Aucun spectateur à afficher.</p>
+
+<table *ngIf="spectateursFiltres.length > 0">
+  <thead>
+    <tr><th>Nom</th><th>Prénom</th><th>Email</th><th>Téléphone</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let spectateur of spectateursFiltres">
+      <td>{{ spectateur.nom | uppercase }}</td>
+      <td>{{ spectateur.prenom }}</td>
+      <td>{{ spectateur.email | lowercase }}</td>
+      <td>{{ spectateur.telephone || '—' }}</td>
+      <td class="actions">
+        <a class="btn" [routerLink]="['/spectateurs', spectateur.id, 'edit']">Modifier</a>
+        <button type="button" class="btn btn-danger" (click)="supprimerSpectateur(spectateur)">Supprimer</button>
+      </td>
+    </tr>
+  </tbody>
+</table>

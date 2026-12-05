@@ -1,0 +1,25 @@
+<div class="page-header">
+  <h2>Festivals</h2>
+  <a class="btn btn-primary" routerLink="/festivals/new">+ Nouveau festival</a>
+</div>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+
+<div class="toolbar">
+  <input type="text" [(ngModel)]="recherche" placeholder="Rechercher par nom ou lieu…" />
+  <span class="info">{{ festivalsFiltres.length }} résultat(s)</span>
+</div>
+
+<p *ngIf="chargement" class="info">Chargement des festivals…</p>
+<button *ngIf="!chargement && erreur && festivals.length === 0" type="button" class="btn" (click)="chargerFestivals()">Réessayer</button>
+<p *ngIf="!chargement && !erreur && festivalsFiltres.length === 0" class="info">Aucun festival à afficher.</p>
+
+<div class="grid">
+  <app-festival-card
+    *ngFor="let festival of festivalsFiltres"
+    [festival]="festival"
+    (supprimer)="supprimerFestival($event)"
+    (selectionner)="voirDetails($event)">
+  </app-festival-card>
+</div>

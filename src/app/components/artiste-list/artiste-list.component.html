@@ -1,0 +1,47 @@
+<div class="page-header">
+  <h2>Artistes</h2>
+  <a class="btn btn-primary" routerLink="/artistes/new">+ Nouvel artiste</a>
+</div>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+
+<div class="toolbar">
+  <input type="text" [(ngModel)]="recherche" placeholder="Rechercher par nom ou pays…" />
+  <select [ngModel]="genreFiltre" (ngModelChange)="filtrerParGenre($event)">
+    <option value="">Tous les genres</option>
+    <option *ngFor="let genre of genres" [value]="genre">{{ genre | libelle }}</option>
+  </select>
+  <button type="button" class="btn" (click)="basculerPopulaires()">
+    {{ afficherPopulaires ? 'Masquer' : 'Voir' }} les plus programmés
+  </button>
+</div>
+
+<section *ngIf="afficherPopulaires" class="panel">
+  <h3>Artistes les plus programmés</h3>
+  <p *ngIf="populaires.length === 0" class="info">Aucune donnée.</p>
+  <ol>
+    <li *ngFor="let p of populaires">{{ p.nom }} — {{ p.nombreConcerts }} concert(s)</li>
+  </ol>
+</section>
+
+<p *ngIf="chargement" class="info">Chargement des artistes…</p>
+<p *ngIf="!chargement && !erreur && artistesFiltres.length === 0" class="info">Aucun artiste à afficher.</p>
+
+<table *ngIf="artistesFiltres.length > 0">
+  <thead>
+    <tr><th>Nom</th><th>Pays</th><th>Genre</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let artiste of artistesFiltres">
+      <td>{{ artiste.nom }}</td>
+      <td>{{ artiste.pays || '—' }}</td>
+      <td><span class="badge badge-info">{{ artiste.genre | libelle }}</span></td>
+      <td class="actions">
+        <a class="btn" [routerLink]="['/artistes', artiste.id]">Détails</a>
+        <a class="btn" [routerLink]="['/artistes', artiste.id, 'edit']">Modifier</a>
+        <button type="button" class="btn btn-danger" (click)="supprimerArtiste(artiste)">Supprimer</button>
+      </td>
+    </tr>
+  </tbody>
+</table>

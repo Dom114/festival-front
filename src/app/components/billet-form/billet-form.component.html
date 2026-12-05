@@ -1,0 +1,52 @@
+<h2>{{ billetId ? 'Modifier le billet' : 'Nouveau billet' }}</h2>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<p *ngIf="chargement" class="info">Chargement…</p>
+
+<form *ngIf="!chargement && !introuvable" [formGroup]="billetForm" (ngSubmit)="saveBillet()" novalidate>
+  <div class="row">
+    <div class="field">
+      <label for="typeBillet">Type de billet :</label>
+      <select id="typeBillet" formControlName="typeBillet">
+        <option [ngValue]="null" disabled>-- Choisir un type --</option>
+        <option *ngFor="let type of types" [ngValue]="type">{{ type | libelle }}</option>
+      </select>
+      <app-field-error [control]="billetForm.get('typeBillet')" [messages]="{ required: 'Le type de billet est obligatoire.' }"></app-field-error>
+    </div>
+    <div class="field">
+      <label for="prix">Prix :</label>
+      <input id="prix" type="number" step="0.01" formControlName="prix" placeholder="Prix" />
+      <app-field-error [control]="billetForm.get('prix')" [messages]="{ required: 'Le prix est obligatoire.', min: 'Le prix doit être strictement positif.' }"></app-field-error>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="festival">Festival :</label>
+    <select id="festival" formControlName="festival" [compareWith]="compareById">
+      <option [ngValue]="null" disabled>-- Choisir un festival --</option>
+      <option *ngFor="let festival of festivals" [ngValue]="festival">{{ festival.nom }}</option>
+    </select>
+    <app-field-error [control]="billetForm.get('festival')" [messages]="{ required: 'Le festival est obligatoire.' }"></app-field-error>
+  </div>
+
+  <div class="field">
+    <label for="spectateur">Spectateur :</label>
+    <select id="spectateur" formControlName="spectateur" [compareWith]="compareById">
+      <option [ngValue]="null" disabled>-- Choisir un spectateur --</option>
+      <option *ngFor="let spectateur of spectateurs" [ngValue]="spectateur">{{ spectateur.prenom }} {{ spectateur.nom }} ({{ spectateur.email }})</option>
+    </select>
+    <app-field-error [control]="billetForm.get('spectateur')" [messages]="{ required: 'Le spectateur est obligatoire.' }"></app-field-error>
+  </div>
+
+  <div class="field">
+    <label for="dateAchat">Date d'achat (facultatif) :</label>
+    <input id="dateAchat" type="date" formControlName="dateAchat" />
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" [disabled]="envoi">{{ envoi ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    <a class="btn" routerLink="/billets">Annuler</a>
+  </div>
+</form>
+
+<a *ngIf="introuvable" class="btn" routerLink="/billets">← Retour à la liste</a>

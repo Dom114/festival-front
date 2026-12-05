@@ -1,0 +1,59 @@
+<h2>{{ concertId ? 'Modifier le concert' : 'Nouveau concert' }}</h2>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<p *ngIf="chargement" class="info">Chargement…</p>
+
+<form *ngIf="!chargement && !introuvable" [formGroup]="concertForm" (ngSubmit)="saveConcert()" novalidate>
+  <div class="field">
+    <label for="titre">Titre :</label>
+    <input id="titre" formControlName="titre" placeholder="Titre du concert" />
+    <app-field-error [control]="concertForm.get('titre')" [messages]="{ required: 'Le titre du concert est obligatoire.', maxlength: '150 caractères maximum.' }"></app-field-error>
+  </div>
+
+  <div class="field">
+    <label for="scene">Scène :</label>
+    <select id="scene" formControlName="scene" [compareWith]="compareById">
+      <option [ngValue]="null" disabled>-- Choisir une scène --</option>
+      <option *ngFor="let scene of scenes" [ngValue]="scene">{{ scene.nom }} ({{ scene.festival.nom }})</option>
+    </select>
+    <app-field-error [control]="concertForm.get('scene')" [messages]="{ required: 'La scène est obligatoire.' }"></app-field-error>
+    <small *ngIf="festivalDeLaScene as f" class="info">
+      Le concert doit avoir lieu pendant le festival : du {{ f.dateDebut | date: 'dd/MM/yyyy' }} au {{ f.dateFin | date: 'dd/MM/yyyy' }}.
+    </small>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="dateConcert">Date :</label>
+      <input id="dateConcert" type="date" formControlName="dateConcert"
+             [min]="festivalDeLaScene?.dateDebut ?? null" [max]="festivalDeLaScene?.dateFin ?? null" />
+      <app-field-error [control]="concertForm.get('dateConcert')" [messages]="{ required: 'La date du concert est obligatoire.' }"></app-field-error>
+    </div>
+    <div class="field">
+      <label for="heureDebut">Heure de début :</label>
+      <input id="heureDebut" type="time" formControlName="heureDebut" />
+      <app-field-error [control]="concertForm.get('heureDebut')" [messages]="{ required: 'L\'heure de début est obligatoire.' }"></app-field-error>
+    </div>
+    <div class="field">
+      <label for="heureFin">Heure de fin :</label>
+      <input id="heureFin" type="time" formControlName="heureFin" />
+      <app-field-error [control]="concertForm.get('heureFin')" [messages]="{ required: 'L\'heure de fin est obligatoire.' }"></app-field-error>
+    </div>
+  </div>
+  <div class="error" *ngIf="concertForm.hasError('heuresInvalides')">L'heure de fin doit être après l'heure de début.</div>
+
+  <div class="field">
+    <label for="artistes">Artistes (Ctrl / Cmd + clic pour en choisir plusieurs) :</label>
+    <select id="artistes" formControlName="artistes" multiple size="6" [compareWith]="compareById">
+      <option *ngFor="let artiste of artistes" [ngValue]="artiste">{{ artiste.nom }}</option>
+    </select>
+    <app-field-error [control]="concertForm.get('artistes')" [messages]="{ required: 'Un concert doit avoir au moins un artiste.' }"></app-field-error>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" [disabled]="envoi">{{ envoi ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    <a class="btn" routerLink="/concerts">Annuler</a>
+  </div>
+</form>
+
+<a *ngIf="introuvable" class="btn" routerLink="/concerts">← Retour à la liste</a>

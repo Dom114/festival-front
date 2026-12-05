@@ -1,0 +1,45 @@
+<h2>{{ festivalId ? 'Modifier le festival' : 'Nouveau festival' }}</h2>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<p *ngIf="chargement" class="info">Chargement…</p>
+
+<form *ngIf="!chargement && !introuvable" [formGroup]="festivalForm" (ngSubmit)="saveFestival()" novalidate>
+  <div class="field">
+    <label for="nom">Nom :</label>
+    <input id="nom" formControlName="nom" placeholder="Nom du festival" />
+    <app-field-error [control]="festivalForm.get('nom')" [messages]="{ required: 'Le nom est obligatoire.', maxlength: '100 caractères maximum.' }"></app-field-error>
+  </div>
+
+  <div class="field">
+    <label for="lieu">Lieu :</label>
+    <input id="lieu" formControlName="lieu" placeholder="Ville / site" />
+    <app-field-error [control]="festivalForm.get('lieu')" [messages]="{ required: 'Le lieu est obligatoire.' }"></app-field-error>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="dateDebut">Date de début :</label>
+      <input id="dateDebut" type="date" formControlName="dateDebut" />
+      <app-field-error [control]="festivalForm.get('dateDebut')" [messages]="{ required: 'La date de début est obligatoire.' }"></app-field-error>
+    </div>
+    <div class="field">
+      <label for="dateFin">Date de fin :</label>
+      <input id="dateFin" type="date" formControlName="dateFin" />
+      <app-field-error [control]="festivalForm.get('dateFin')" [messages]="{ required: 'La date de fin est obligatoire.' }"></app-field-error>
+    </div>
+  </div>
+  <div class="error" *ngIf="festivalForm.hasError('datesInvalides')">La date de fin ne peut pas être avant la date de début.</div>
+
+  <div class="field">
+    <label for="capaciteMax">Capacité maximale :</label>
+    <input id="capaciteMax" type="number" formControlName="capaciteMax" placeholder="Nombre de places" />
+    <app-field-error [control]="festivalForm.get('capaciteMax')" [messages]="{ required: 'La capacité est obligatoire.', min: 'La capacité doit être au moins 1.' }"></app-field-error>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" [disabled]="envoi">{{ envoi ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    <a class="btn" routerLink="/festivals">Annuler</a>
+  </div>
+</form>
+
+<a *ngIf="introuvable" class="btn" routerLink="/festivals">← Retour à la liste</a>

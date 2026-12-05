@@ -1,0 +1,16 @@
+<article class="card" [ngClass]="{ 'card-past': statut === 'Terminé' }">
+  <div class="card-head">
+    <h3>{{ festival.nom | uppercase }}</h3>
+    <span class="badge" [ngClass]="{ 'badge-info': statut === 'À venir', 'badge-ok': statut === 'En cours', 'badge-muted': statut === 'Terminé' }">
+      {{ statut }}
+    </span>
+  </div>
+  <p>📍 {{ festival.lieu }}</p>
+  <p>📅 {{ festival.dateDebut | date: 'dd/MM/yyyy' }} → {{ festival.dateFin | date: 'dd/MM/yyyy' }}</p>
+  <p>👥 Capacité : {{ festival.capaciteMax | number }} personnes</p>
+  <div class="actions">
+    <button type="button" class="btn" (click)="selectionner.emit(festival)">Détails</button>
+    <a class="btn" [routerLink]="['/festivals', festival.id, 'edit']">Modifier</a>
+    <button type="button" class="btn btn-danger" (click)="supprimer.emit(festival)">Supprimer</button>
+  </div>
+</article>

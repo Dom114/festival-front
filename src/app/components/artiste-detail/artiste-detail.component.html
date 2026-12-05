@@ -1,0 +1,29 @@
+<a class="btn" routerLink="/artistes">← Retour aux artistes</a>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<p *ngIf="chargement" class="info">Chargement…</p>
+
+<section *ngIf="artiste">
+  <div class="page-header">
+    <h2>{{ artiste.nom | uppercase }}</h2>
+    <a class="btn btn-primary" [routerLink]="['/artistes', artiste.id, 'edit']">Modifier</a>
+  </div>
+  <p>🌍 {{ artiste.pays || 'Pays non renseigné' }} — <span class="badge badge-info">{{ artiste.genre | libelle }}</span></p>
+
+  <h3>Concerts programmés ({{ concerts.length }})</h3>
+  <p *ngIf="concerts.length === 0" class="info">Cet artiste n'a aucun concert programmé.</p>
+  <table *ngIf="concerts.length > 0">
+    <thead>
+      <tr><th>Date</th><th>Horaire</th><th>Durée</th><th>Concert</th><th>Scène</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let concert of concerts">
+        <td>{{ concert.dateConcert | date: 'dd/MM/yyyy' }}</td>
+        <td>{{ concert.heureDebut | slice: 0:5 }} - {{ concert.heureFin | slice: 0:5 }}</td>
+        <td>{{ concert.heureDebut | duree: concert.heureFin }}</td>
+        <td>{{ concert.titre }}</td>
+        <td>{{ concert.scene.nom }}</td>
+      </tr>
+    </tbody>
+  </table>
+</section>

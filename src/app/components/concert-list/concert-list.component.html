@@ -1,0 +1,31 @@
+<div class="page-header">
+  <h2>Concerts</h2>
+  <a class="btn btn-primary" routerLink="/concerts/new">+ Nouveau concert</a>
+</div>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+
+<p *ngIf="chargement" class="info">Chargement des concerts…</p>
+<button *ngIf="!chargement && erreur && concerts.length === 0" type="button" class="btn" (click)="chargerConcerts()">Réessayer</button>
+<p *ngIf="!chargement && !erreur && concerts.length === 0" class="info">Aucun concert à afficher.</p>
+
+<table *ngIf="concerts.length > 0">
+  <thead>
+    <tr><th>Titre</th><th>Date</th><th>Horaire</th><th>Durée</th><th>Scène</th><th>Artistes</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let concert of concerts">
+      <td>{{ concert.titre }}</td>
+      <td>{{ concert.dateConcert | date: 'dd/MM/yyyy' }}</td>
+      <td>{{ concert.heureDebut | slice: 0:5 }} - {{ concert.heureFin | slice: 0:5 }}</td>
+      <td>{{ concert.heureDebut | duree: concert.heureFin }}</td>
+      <td>{{ concert.scene.nom }}<br /><small class="info">{{ concert.scene.festival.nom }}</small></td>
+      <td><span class="chip" *ngFor="let artiste of concert.artistes">{{ artiste.nom }}</span></td>
+      <td class="actions">
+        <a class="btn" [routerLink]="['/concerts', concert.id, 'edit']">Modifier</a>
+        <button type="button" class="btn btn-danger" (click)="supprimerConcert(concert)">Supprimer</button>
+      </td>
+    </tr>
+  </tbody>
+</table>

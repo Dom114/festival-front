@@ -1,0 +1,4 @@
+<div *ngIf="message" class="alert" [ngClass]="{ 'alert-error': type === 'error', 'alert-success': type === 'success' }" role="alert">
+  <span>{{ message }}</span>
+  <button type="button" class="alert-close" (click)="close()" aria-label="Fermer">×</button>
+</div>

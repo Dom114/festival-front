@@ -1,0 +1,16 @@
+<header class="topbar">
+  <h1>🎵 {{ title }}</h1>
+  <nav>
+    <a routerLink="/festivals" routerLinkActive="active">Festivals</a>
+    <a routerLink="/scenes" routerLinkActive="active">Scènes</a>
+    <a routerLink="/artistes" routerLinkActive="active">Artistes</a>
+    <a routerLink="/concerts" routerLinkActive="active">Concerts</a>
+    <a routerLink="/spectateurs" routerLinkActive="active">Spectateurs</a>
+    <a routerLink="/billets" routerLinkActive="active">Billets</a>
+  </nav>
+</header>
+
+<main class="container">
+  <!-- Le composant correspondant à la route active s'affiche ici -->
+  <router-outlet></router-outlet>
+</main>

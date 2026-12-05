@@ -1,0 +1,42 @@
+<div class="page-header">
+  <h2>Billets</h2>
+  <a class="btn btn-primary" routerLink="/billets/new">+ Nouveau billet</a>
+</div>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+
+<div class="toolbar">
+  <label for="filtre">Festival :</label>
+  <select id="filtre" (change)="filtrerParFestival($any($event.target).value)">
+    <option value="">Tous les festivals</option>
+    <option *ngFor="let festival of festivals" [value]="festival.id">{{ festival.nom }}</option>
+  </select>
+</div>
+
+<p *ngIf="chargement" class="info">Chargement des billets…</p>
+<p *ngIf="!chargement && !erreur && billets.length === 0" class="info">Aucun billet à afficher.</p>
+
+<table *ngIf="billets.length > 0">
+  <thead>
+    <tr><th>N°</th><th>Type</th><th>Prix</th><th>Date d'achat</th><th>Festival</th><th>Spectateur</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let billet of billets">
+      <td>{{ billet.id }}</td>
+      <td>
+        <span class="badge" [ngClass]="{ 'badge-info': billet.typeBillet === 'STANDARD', 'badge-vip': billet.typeBillet === 'VIP', 'badge-ok': billet.typeBillet === 'PASS_COMPLET' }">
+          {{ billet.typeBillet | libelle }}
+        </span>
+      </td>
+      <td>{{ billet.prix | currency: devise }}</td>
+      <td>{{ billet.dateAchat | date: 'dd/MM/yyyy' }}</td>
+      <td>{{ billet.festival.nom }}</td>
+      <td>{{ billet.spectateur.prenom }} {{ billet.spectateur.nom | uppercase }}</td>
+      <td class="actions">
+        <a class="btn" [routerLink]="['/billets', billet.id, 'edit']">Modifier</a>
+        <button type="button" class="btn btn-danger" (click)="supprimerBillet(billet)">Supprimer</button>
+      </td>
+    </tr>
+  </tbody>
+</table>

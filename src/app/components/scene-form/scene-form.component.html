@@ -1,0 +1,34 @@
+<h2>{{ sceneId ? 'Modifier la scène' : 'Nouvelle scène' }}</h2>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<p *ngIf="chargement" class="info">Chargement…</p>
+
+<form *ngIf="!chargement && !introuvable" [formGroup]="sceneForm" (ngSubmit)="saveScene()" novalidate>
+  <div class="field">
+    <label for="nom">Nom :</label>
+    <input id="nom" formControlName="nom" placeholder="Nom de la scène" />
+    <app-field-error [control]="sceneForm.get('nom')" [messages]="{ required: 'Le nom de la scène est obligatoire.', maxlength: '100 caractères maximum.' }"></app-field-error>
+  </div>
+
+  <div class="field">
+    <label for="capacite">Capacité :</label>
+    <input id="capacite" type="number" formControlName="capacite" placeholder="Nombre de places" />
+    <app-field-error [control]="sceneForm.get('capacite')" [messages]="{ required: 'La capacité est obligatoire.', min: 'La capacité doit être au moins 1.' }"></app-field-error>
+  </div>
+
+  <div class="field">
+    <label for="festival">Festival :</label>
+    <select id="festival" formControlName="festival" [compareWith]="compareById">
+      <option [ngValue]="null" disabled>-- Choisir un festival --</option>
+      <option *ngFor="let festival of festivals" [ngValue]="festival">{{ festival.nom }}</option>
+    </select>
+    <app-field-error [control]="sceneForm.get('festival')" [messages]="{ required: 'Le festival est obligatoire.' }"></app-field-error>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" [disabled]="envoi">{{ envoi ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    <a class="btn" routerLink="/scenes">Annuler</a>
+  </div>
+</form>
+
+<a *ngIf="introuvable" class="btn" routerLink="/scenes">← Retour à la liste</a>

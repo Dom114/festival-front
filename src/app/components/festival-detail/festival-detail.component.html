@@ -1,0 +1,52 @@
+<a class="btn" routerLink="/festivals">← Retour aux festivals</a>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<p *ngIf="chargement" class="info">Chargement…</p>
+
+<section *ngIf="festival && stats">
+  <div class="page-header">
+    <h2>{{ festival.nom | uppercase }}</h2>
+    <a class="btn btn-primary" [routerLink]="['/festivals', festival.id, 'edit']">Modifier</a>
+  </div>
+  <p>📍 {{ festival.lieu }} — {{ festival.dateDebut | date: 'fullDate' }} → {{ festival.dateFin | date: 'fullDate' }}</p>
+
+  <h3>Billetterie</h3>
+  <div class="stats">
+    <div class="stat"><strong>{{ stats.billetsVendus }}</strong><span>billets vendus</span></div>
+    <div class="stat"><strong>{{ stats.placesRestantes }}</strong><span>places restantes</span></div>
+    <div class="stat"><strong>{{ stats.chiffreAffaires | currency: devise }}</strong><span>chiffre d'affaires</span></div>
+  </div>
+  <div class="progress" title="Taux de remplissage">
+    <div class="progress-bar" [ngStyle]="{ width: tauxRemplissage + '%' }" [ngClass]="{ 'progress-full': stats.placesRestantes === 0 }"></div>
+  </div>
+  <p class="info">
+    Remplissage : {{ tauxRemplissage }} % ({{ stats.billetsVendus }} / {{ stats.capaciteMax }})
+    <span *ngIf="stats.placesRestantes === 0" class="badge badge-danger">Complet</span>
+  </p>
+
+  <h3>Scènes</h3>
+  <p *ngIf="scenes.length === 0" class="info">Aucune scène pour ce festival.</p>
+  <ul>
+    <li *ngFor="let scene of scenes">{{ scene.nom }} — {{ scene.capacite | number }} places</li>
+  </ul>
+
+  <h3>Programme d'une journée</h3>
+  <div class="toolbar">
+    <input type="date" [(ngModel)]="dateProgramme" [min]="festival.dateDebut" [max]="festival.dateFin" (change)="chargerProgramme()" />
+  </div>
+  <p *ngIf="programme.length === 0" class="info">Aucun concert ce jour-là.</p>
+  <table *ngIf="programme.length > 0">
+    <thead>
+      <tr><th>Horaire</th><th>Durée</th><th>Concert</th><th>Scène</th><th>Artistes</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let concert of programme">
+        <td>{{ concert.heureDebut | slice: 0:5 }} - {{ concert.heureFin | slice: 0:5 }}</td>
+        <td>{{ concert.heureDebut | duree: concert.heureFin }}</td>
+        <td>{{ concert.titre }}</td>
+        <td>{{ concert.scene.nom }}</td>
+        <td><span class="chip" *ngFor="let artiste of concert.artistes">{{ artiste.nom }}</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>

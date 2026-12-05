@@ -1,0 +1,38 @@
+<h2>{{ spectateurId ? 'Modifier le spectateur' : 'Nouveau spectateur' }}</h2>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+<p *ngIf="chargement" class="info">Chargement…</p>
+
+<form *ngIf="!chargement && !introuvable" [formGroup]="spectateurForm" (ngSubmit)="saveSpectateur()" novalidate>
+  <div class="row">
+    <div class="field">
+      <label for="nom">Nom :</label>
+      <input id="nom" formControlName="nom" placeholder="Nom" />
+      <app-field-error [control]="spectateurForm.get('nom')" [messages]="{ required: 'Le nom est obligatoire.', maxlength: '100 caractères maximum.' }"></app-field-error>
+    </div>
+    <div class="field">
+      <label for="prenom">Prénom :</label>
+      <input id="prenom" formControlName="prenom" placeholder="Prénom" />
+      <app-field-error [control]="spectateurForm.get('prenom')" [messages]="{ required: 'Le prénom est obligatoire.', maxlength: '100 caractères maximum.' }"></app-field-error>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="email">Email :</label>
+    <input id="email" type="email" formControlName="email" placeholder="exemple@mail.com" />
+    <app-field-error [control]="spectateurForm.get('email')" [messages]="{ required: 'L\'email est obligatoire.', email: 'L\'email n\'est pas valide.' }"></app-field-error>
+  </div>
+
+  <div class="field">
+    <label for="telephone">Téléphone :</label>
+    <input id="telephone" formControlName="telephone" placeholder="Téléphone (facultatif)" />
+    <app-field-error [control]="spectateurForm.get('telephone')" [messages]="{ pattern: 'Numéro invalide (6 à 20 caractères : chiffres, +, espaces).' }"></app-field-error>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" [disabled]="envoi">{{ envoi ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    <a class="btn" routerLink="/spectateurs">Annuler</a>
+  </div>
+</form>
+
+<a *ngIf="introuvable" class="btn" routerLink="/spectateurs">← Retour à la liste</a>
